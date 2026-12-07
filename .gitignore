@@ -1,0 +1,18 @@
+# 本地记账（含个人使用历史，不入库）
+jq_credit.json
+
+# 失败 dump（DOM 快照/截图，可能含账户页面）
+debug/
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+._*
+.DS_Store
+
+# vim 交换文件
+*.swp
+*.swo
+*.swn

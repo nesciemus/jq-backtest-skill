@@ -1,0 +1,13 @@
+{
+  "tier": "vip",
+  "_comment": "聚宽额度配置 (插件式)。升 SVIP 只改 tier=svip。cap 均留余量、按保守墙钟估。",
+  "_source": "https://www.joinquant.com/view/vip/charge",
+  "_minutes_note": "daily_minutes_cap = jq_verify 单次全流程实测墙钟累计(含 browser 操作, 偏保守), 对应聚宽侧免费回测时长 (VIP=180 / SVIP=360 CPU 分钟/天), 已留余量。",
+  "_runs_note": "daily_runs_cap=null 表示不限次数 (聚宽 VIP/SVIP 确无每日回测次数上限; 真瓶颈是 minutes)。免费档保留 10 作软保险。",
+  "_exports_note": "导出明细 (交易/持仓/日志) VIP 各免费 10 次/天, SVIP 免费 — gate 暂未自计, 留作软约束。",
+  "plans": {
+    "free": {"daily_minutes_cap": 50,  "daily_runs_cap": 10,  "note": "聚宽免费 60min/天, 谨慎"},
+    "vip":  {"daily_minutes_cap": 160, "daily_runs_cap": null,"note": "聚宽VIP 180min/天, 无每日次数上限, 导出明细各免费10次/天, 并行10"},
+    "svip": {"daily_minutes_cap": 340, "daily_runs_cap": null,"note": "聚宽SVIP 360min/天, 导出免费, 并行20"}
+  }
+}
