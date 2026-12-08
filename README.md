@@ -87,6 +87,7 @@ SKILL.md 采用开放的 Agent Skills 格式，并非 Claude 专用：
 
 - **Claude Code / Claude.ai / Claude Desktop**：放入 skills 目录后自动触发（本项目在此环境完成端到端验证）。
 - **其他支持 Agent Skills 的 agent**：按各自规范加载本目录即可。
+- **运行在沙箱里的桌面 agent（如 WorkBuddy）**：它自己启动不了 Chrome（macOS 沙箱会让 Chrome 子进程崩溃）。先运行一次 `examples/make_launcher_app.command` 生成 `启动聚宽回测浏览器.app`；之后每次让 agent 执行 `open "<skill目录>/examples/启动聚宽回测浏览器.app"`（或用户双击它）在沙箱外拉起浏览器并登录聚宽，再让 agent 跑回测——agent 只 attach 复用这个已登录的浏览器。详见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) #11。
 - **不支持 skill 机制的 agent**：把 `SKILL.md`（或 `references/manual_backtest_flow.md`）直接作为操作手册载入，然后照文档执行命令。
 - 核心脚本 `jq_verify.py` 是纯 CLI（依赖 browser-act + Python），不依赖任何 Claude API，agent 或人手动跑都可以。
 

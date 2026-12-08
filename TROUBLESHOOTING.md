@@ -108,6 +108,20 @@ sudo apt install libglib2.0-0 libnss3 libatk1.0-0 libatk-bridge2.0-0 \
 
 **解决**：多重试几次，或退出 tmux 直接在终端跑。
 
+### 11. 沙箱化 agent（如 WorkBuddy）拉起 Chrome 即崩溃 / 浏览器永远不出现
+
+**症状**：
+- agent 内执行回测时，Chrome 启动几秒后崩溃（崩溃报告 `EXC_BREAKPOINT (SIGTRAP)`，系统日志出现 `sandbox initialization failed` / `forbidden-sandbox-reinit`）
+- 或 `browser open` 命令返回成功，但窗口永远不出现
+
+**原因**：WorkBuddy 等 Electron agent 运行在 macOS Seatbelt 沙箱里，它 spawn 的 Chrome 子进程继承了受限沙箱，Chrome 起不来。这不是 browser-act 版本问题（0.1.27 / 0.1.30 表现相同），同一个实例、同一个 profile 从普通终端启动完全正常。
+
+**解决**：浏览器由用户在沙箱外先拉起，agent 只 attach：
+1. 在沙箱外启动浏览器：推荐 `open "<本 skill 安装目录>/examples/启动聚宽回测浏览器.app"`（沙箱里的 agent 也能直接执行；.app 由 launchd 拉起，不弹终端）。还没有 .app 时，让用户双击一次 `examples/make_launcher_app.command` 生成（或直接双击 `examples/start_browser.command`）。⚠️ 不要让 agent 直接 `bash` 执行这两个脚本（子进程仍继承沙箱，照样崩）；也不要直接 `open` 那个 .command——Terminal 已在运行时，系统转发要发 AppleEvent，沙箱进程会被拒（静默失败）。它用 browser-act 以 `--headed` 打开聚宽登录页
+2. 在弹出的 Chrome 里登录聚宽，然后**最小化**（不要关闭）
+3. 回到 WorkBuddy，让 agent 跑 `jq_verify.py`——它通过 browser-act 会话直接复用这个已登录的浏览器，不再自己启动
+4. Chrome 被关掉后重复第 1 步（登录态 session-only，关窗口即失效）
+
 ## 获取帮助
 
 - browser-act 官方文档：运行 `browser-act get-skills core --skill-version 2.0.2`

@@ -77,6 +77,8 @@ browser-act --session jq browser open <BROWSER_ID> "https://www.joinquant.com/us
 
 ⚠️ **登录后别关窗口**（关=进程退出=cookie 丢=下次还得重登），要看不见就**最小化**（Cmd+M / Win+D）。聚宽 cookie 是 session-only，详见 [SKILL.md](SKILL.md)「browser 类型铁律」。
 
+> **用 WorkBuddy 等沙箱 agent？** 它自己拉不起 Chrome（沙箱会让 Chrome 子进程崩溃）。先运行一次 `examples/make_launcher_app.command` 生成 `启动聚宽回测浏览器.app`（双击一次即可）；之后每次让 agent 执行 `open "<skill目录>/examples/启动聚宽回测浏览器.app"`（或用户双击它）在沙箱外拉起浏览器并登录聚宽，再让 agent 跑回测——agent 只 attach 复用，全程不再启动浏览器。详见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) #11。
+
 ---
 
 ## 验证全部装对（端到端）
