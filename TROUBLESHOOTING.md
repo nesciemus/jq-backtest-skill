@@ -110,6 +110,8 @@ sudo apt install libglib2.0-0 libnss3 libatk1.0-0 libatk-bridge2.0-0 \
 
 ### 11. 沙箱化 agent（如 WorkBuddy）拉起 Chrome 即崩溃 / 浏览器永远不出现
 
+> 仅 macOS（Seatbelt 沙箱）。**Windows 上的 WorkBuddy 实测通过**（未出现此问题）；启动器仅适用于 macOS。Windows 上若 `--headed` 窗口没弹出，属于 headless 会话复用（SKILL.md 踩坑 #24）——关闭该 session 后用 `--headed` 重开即可，与本条无关。
+
 **症状**：
 - agent 内执行回测时，Chrome 启动几秒后崩溃（崩溃报告 `EXC_BREAKPOINT (SIGTRAP)`，系统日志出现 `sandbox initialization failed` / `forbidden-sandbox-reinit`）
 - 或 `browser open` 命令返回成功，但窗口永远不出现

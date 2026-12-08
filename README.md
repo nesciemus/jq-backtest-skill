@@ -41,7 +41,7 @@ git clone https://github.com/nesciemus/jq-backtest-skill.git ~/.claude/skills/jq
 
 **其他 agent / 手动安装**：把 SETUP.md、SKILL.md 作为操作手册载入即可（详见「在其他 agent 上使用」），依赖清单与逐条命令都在 SETUP.md。
 
-## 快速开始
+## 一条命令跑回测
 
 ```bash
 python3 ~/.claude/skills/jq-backtest/jq_verify.py \
@@ -79,6 +79,13 @@ python3 ~/.claude/skills/jq-backtest/jq_verify.py \
 2. **提交回测**：走页面自己的 `window.newHuice()` 入口（内部设 `type=0` = 完整回测；直接调 `handleBuildBacktest` 只会触发"编译运行"——踩坑 #22）。
 3. **数据提取**：4 个导出按钮全走 `window.location.href` 自动化接不住，改用 `fetch` + base64 回传宿主机解码（CSV GBK、JSON `limit=50000`、日志异步打包 zip）。
 
+### 浏览器实例
+
+本 skill 用 browser-act 的 `chrome` 类型驱动一个**独立的 Chrome 实例**（独立 profile），不是接管你的日常浏览器——这是这种驱动方式的默认形态。
+
+- **好的一面**：独立 profile 不共享日常浏览器的 cookie/tab；聚宽登录态是 session-only（只在该实例进程里，不落盘）；skill 禁止 `--source-profile` / cookie import，日常登录态不会被带进自动化环境；自动化只在自己实例里开窗操作，不占用你正在用的窗口和标签；实例出问题可以单独重启。
+- **代价**：需要在实例里单独登录聚宽；浏览器要常开（最小化即可），关掉登录态就丢；多一个 Chrome 进程的内存占用。建议实例里只登聚宽，别顺手登其它账号。
+
 聚宽前端接口可能随时变更导致 skill 失效，无兼容性保证（_selector/端点速查都写在 SKILL.md，改版时按文档定位新位置即可修）。
 
 ## 在其他 agent 上使用
@@ -87,9 +94,21 @@ SKILL.md 采用开放的 Agent Skills 格式，并非 Claude 专用：
 
 - **Claude Code / Claude.ai / Claude Desktop**：放入 skills 目录后自动触发（本项目在此环境完成端到端验证）。
 - **其他支持 Agent Skills 的 agent**：按各自规范加载本目录即可。
-- **运行在沙箱里的桌面 agent（如 WorkBuddy）**：它自己启动不了 Chrome（macOS 沙箱会让 Chrome 子进程崩溃）。先运行一次 `examples/make_launcher_app.command` 生成 `启动聚宽回测浏览器.app`；之后每次让 agent 执行 `open "<skill目录>/examples/启动聚宽回测浏览器.app"`（或用户双击它）在沙箱外拉起浏览器并登录聚宽，再让 agent 跑回测——agent 只 attach 复用这个已登录的浏览器。详见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) #11。
+- **运行在沙箱里的桌面 agent（macOS，如 WorkBuddy）**：它自己启动不了 Chrome（macOS Seatbelt 沙箱会让 Chrome 子进程崩溃）。先运行一次 `examples/make_launcher_app.command` 生成 `启动聚宽回测浏览器.app`；之后每次让 agent 执行 `open "<skill目录>/examples/启动聚宽回测浏览器.app"`（或用户双击它）在沙箱外拉起浏览器并登录聚宽，再让 agent 跑回测——agent 只 attach 复用这个已登录的浏览器。详见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) #11。
+- **Windows 上的 WorkBuddy**：同一 `workbuddy` 分支端到端实测通过（含 7 件套导出）；browser-act 可直接启动 Chrome；`.app` 启动器仅适用于 macOS。
 - **不支持 skill 机制的 agent**：把 `SKILL.md`（或 `references/manual_backtest_flow.md`）直接作为操作手册载入，然后照文档执行命令。
 - 核心脚本 `jq_verify.py` 是纯 CLI（依赖 browser-act + Python），不依赖任何 Claude API，agent 或人手动跑都可以。
+
+## 验证状态
+
+| 组合 | 状态 | 备注 |
+|---|---|---|
+| Claude Code · macOS | ✅ 实测通过 | 主开发环境 |
+| WorkBuddy · macOS | ✅ 实测通过 | 沙箱环境，启动方式见 [TROUBLESHOOTING.md](TROUBLESHOOTING.md) #11 |
+| WorkBuddy · Windows | ✅ 实测通过 | 端到端（含 7 件套导出），browser-act 直接启动 Chrome |
+| 其他 agent · Linux | ⏳ 未实测 | 欢迎反馈 |
+
+端到端口径：写策略文件 → `jq_verify.py` 提交完整回测 → 轮询完成 → 导出 7 件套（metrics / result_daily / transactions / positions / log / strategy / runtime）。
 
 ## 免责声明
 
